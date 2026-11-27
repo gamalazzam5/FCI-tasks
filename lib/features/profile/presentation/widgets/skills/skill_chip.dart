@@ -1,15 +1,9 @@
-
-
 import 'package:flutter/material.dart';
 
 import '../../../../../core/theme/app_colors.dart';
 
 class SkillChip extends StatelessWidget {
-  const SkillChip({
-    required this.icon,
-    required this.label,
-    super.key,
-  });
+  const SkillChip({required this.icon, required this.label, super.key});
 
   final IconData icon;
   final String label;
@@ -21,31 +15,17 @@ class SkillChip extends StatelessWidget {
       elevation: 2,
       color: AppColors.background,
       surfaceTintColor: Colors.transparent,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 12,
-          vertical: 10,
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(
-              icon,
-              color: AppColors.primary,
-              size: 21,
-            ),
+            Icon(icon, color: AppColors.primary, size: 21),
 
             const SizedBox(width: 8),
 
-            Text(
-              label,
-              style: const TextStyle(
-                fontSize: 15,
-              ),
-            ),
+            Text(label, style: const TextStyle(fontSize: 15)),
           ],
         ),
       ),

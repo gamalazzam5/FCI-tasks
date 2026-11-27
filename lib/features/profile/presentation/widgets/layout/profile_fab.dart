@@ -1,11 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 class ProfileFab extends StatelessWidget {
-  const ProfileFab({
-    required this.onPressed,
-    super.key,
-  });
+  const ProfileFab({required this.onPressed, super.key});
 
   final VoidCallback onPressed;
 

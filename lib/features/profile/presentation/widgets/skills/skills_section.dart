@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 import '../common/section_title.dart';
@@ -32,10 +31,7 @@ class SkillsSection extends StatelessWidget {
           runSpacing: 12,
           children: [
             for (final skill in _skills)
-              SkillChip(
-                icon: skill.icon,
-                label: skill.label,
-              ),
+              SkillChip(icon: skill.icon, label: skill.label),
           ],
         ),
       ],

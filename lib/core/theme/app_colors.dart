@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 
 abstract final class AppColors {
@@ -11,4 +10,12 @@ abstract final class AppColors {
   static const aboutBackground = Color(0xFFE3F2FD);
 
   static const muted = Color(0xFF707070);
+
+  static const shimmerBase = Color(0xFFE6E3E8);
+
+  static const shimmerHighlight = Color(0xFFF7F5F8);
+
+  static const shimmerHeaderBase = Color(0xFF77A7F8);
+
+  static const shimmerHeaderHighlight = Color(0xFFB3CDFB);
 }

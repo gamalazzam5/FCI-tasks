@@ -1,13 +1,9 @@
-
 import 'package:flutter/material.dart';
 
-import '../../../../../core/theme/app_theme.dart';
+import '../../../../../core/theme/app_colors.dart';
 
 class SectionTitle extends StatelessWidget {
-  const SectionTitle(
-      this.text, {
-        super.key,
-      });
+  const SectionTitle(this.text, {super.key});
 
   final String text;
 

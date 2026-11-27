@@ -1,11 +1,7 @@
-
 import 'package:flutter/material.dart';
 
 class ProfileSocialButtons extends StatelessWidget {
-  const ProfileSocialButtons({
-    required this.onAction,
-    super.key,
-  });
+  const ProfileSocialButtons({required this.onAction, super.key});
 
   final ValueChanged<String> onAction;
 

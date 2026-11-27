@@ -1,14 +1,24 @@
-
+import 'package:dartz/dartz.dart' show Either;
 import 'package:flutter/material.dart';
 
-import '../widgets/common/profile_tab.dart';
-import '../widgets/layout/profile_bottom_navigation.dart';
-import '../widgets/layout/profile_drawer.dart';
+import '../../../../core/di/injection.dart';
+import '../../../../core/error/failures.dart';
+import '../../../../core/widgets/either_future_view.dart';
+import '../../domain/entities/user.dart';
+import '../../domain/usecases/get_user_usecase.dart';
+import '../models/profile_details.dart';
 import '../widgets/layout/profile_fab.dart';
+import '../widgets/loading/profile_loading_view.dart';
 import '../widgets/profile_content.dart';
+import 'edit_profile_view.dart';
 
-import 'gallery_view.dart';
-import 'settings_view.dart';
+const _defaultTitle = 'Flutter Developer';
+
+const _defaultBio =
+    'Passionate Flutter developer with experience in '
+    'building beautiful and functional mobile applications. '
+    'I love creating user-friendly interfaces and solving '
+    'complex problems.';
 
 class ProfileView extends StatefulWidget {
   const ProfileView({super.key});
@@ -18,108 +28,87 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
-  // Current selected tab
-  ProfileTab _selectedTab = ProfileTab.profile;
+  // Keeps SnackBars inside this tab so the FAB moves out of their way
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
-  // Change selected tab
-  void _selectTab(ProfileTab tab) {
-    if (_selectedTab == tab) return;
+  // Created outside build() so rebuilds don't request the data again
+  late Future<Either<Failure, User>> _userFuture;
 
+  bool _isFollowing = false;
+
+  // Null until the user saves changes
+  ProfileDetails? _editedDetails;
+
+  @override
+  void initState() {
+    super.initState();
+    _userFuture = getIt<GetUserUseCase>()();
+  }
+
+  void _retry() {
     setState(() {
-      _selectedTab = tab;
+      _userFuture = getIt<GetUserUseCase>()();
     });
   }
 
-  // Show preview message
-  void  _showPreview(String action) {
-    final messenger = ScaffoldMessenger.of(context);
-
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text(
-            '$action is a UI preview at this moment',
-          ),
-        ),
-      );
+  void _toggleFollow() {
+    setState(() {
+      _isFollowing = !_isFollowing;
+    });
   }
 
-  void _showAbout() {
-    showDialog<void>(
-      context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text('My Profile'),
-          content: const Text(
-            'A personal profile card built with Flutter.',
-          ),
-          actions: [
-            TextButton(
-              onPressed: () {
-                Navigator.of(context).pop();
-              },
-              child: const Text('Close'),
-            ),
-          ],
-        );
-      },
+  Future<void> _editProfile(ProfileDetails current) async {
+    final result = await Navigator.of(context).push<ProfileDetails>(
+      MaterialPageRoute(
+        builder: (_) => EditProfileView(initialDetails: current),
+      ),
     );
+
+    if (result == null || !mounted) return;
+
+    setState(() {
+      _editedDetails = result;
+    });
+
+    _showMessage('Profile updated');
   }
-  String get _title {
-    switch (_selectedTab) {
-      case ProfileTab.profile:
-        return 'My Profile';
 
-      case ProfileTab.gallery:
-        return 'Gallery';
+  void _showPreview(String action) {
+    _showMessage('$action is a UI preview at this moment');
+  }
 
-      case ProfileTab.settings:
-        return 'Settings';
-    }
+  void _showMessage(String message) {
+    _messengerKey.currentState
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(_title),
-      ),
+    return ScaffoldMessenger(
+      key: _messengerKey,
+      child: EitherFutureView<User>(
+        future: _userFuture,
+        onRetry: _retry,
+        loadingView: const ProfileLoadingView(),
+        builder: (context, user) {
+          final details =
+              _editedDetails ??
+              (name: user.fullName, title: _defaultTitle, bio: _defaultBio);
 
-      drawer: ProfileDrawer(
-        selectedTab: _selectedTab,
-        onSelected: _selectTab,
-        onAbout: _showAbout,
-      ),
-
-      body: SafeArea(
-        top: false,
-        child: IndexedStack(
-          index: _selectedTab.index,
-          children: [
-            ProfileContent(
+          return Scaffold(
+            body: ProfileContent(
+              user: user,
+              details: details,
+              isFollowing: _isFollowing,
+              onToggleFollow: _toggleFollow,
               onAction: _showPreview,
             ),
-            const GalleryView(),
-
-            // Settings Screen
-            const SettingsView(),
-          ],
-        ),
-      ),
-
-      floatingActionButton:
-      _selectedTab == ProfileTab.profile
-          ? ProfileFab(
-        onPressed: () {
-          _showPreview('Edit profile');
+            floatingActionButton: ProfileFab(
+              onPressed: () => _editProfile(details),
+            ),
+          );
         },
-      )
-          : null,
-
-      bottomNavigationBar: ProfileBottomNavigation(
-        currentTab: _selectedTab,
-        onTabSelected: _selectTab,
       ),
     );
   }

@@ -1,7 +1,6 @@
-
 import 'package:flutter/material.dart';
 
-import '../widgets/common/placeholder_page.dart';
+import '../widgets/placeholder_page.dart';
 
 class SettingsView extends StatelessWidget {
   const SettingsView({super.key});
